@@ -1,0 +1,36 @@
+name: CI Quality Gate
+
+on:
+  pull_request:
+    branches: [ main ]
+  push:
+    branches: [ main ]
+    paths-ignore:
+      - 'README.md'
+
+jobs:
+  test-and-validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      - name: Install dependencies
+        run: |
+          pip install --upgrade pip
+          pip install ruff pytest pytest-asyncio python-frontmatter fastembed psycopg[binary]
+
+      - name: 1. Code Linting (Ruff)
+        run: ruff check app/ scripts/
+
+      - name: 2. Strict Docs-as-Code Validation
+        run: python scripts/build_index.py --check
+
+      - name: 3. Run Automated Tests (Pytest)
+        run: pytest tests/ -v

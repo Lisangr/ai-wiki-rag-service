@@ -1,0 +1,33 @@
+name: CD Deploy with GitHub Vault Secrets
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+    paths-ignore:
+      - 'wiki/**'
+      - 'README.md'
+
+jobs:
+  deploy-verification:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Verify Environment Variables from Secrets Vault
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: |
+          echo "Проверка доступности секретов в репозитории..."
+          if [ -z "$GEMINI_API_KEY" ]; then
+            echo "❌ Ошибка: Секрет GEMINI_API_KEY не задан в GitHub Secrets!"
+            exit 1
+          fi
+          if [ -z "$TELEGRAM_BOT_TOKEN" ]; then
+            echo "❌ Ошибка: Секрет TELEGRAM_BOT_TOKEN не задан в GitHub Secrets!"
+            exit 1
+          fi
+          echo "✅ Все обязательные секреты переданы из GitHub Vault успешно."

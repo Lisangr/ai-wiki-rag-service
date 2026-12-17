@@ -1,0 +1,20 @@
+# Python bytecode & cache
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+
+# Local Environment Secrets (Строго запрещено коммитить!)
+.env
+*.env
+.venv/
+env/
+venv/
+
+# Local Caches & Docker Data
+.fastembed_cache/
+pg_data/
+
+# OS Specific Files
+.DS_Store
+Thumbs.db

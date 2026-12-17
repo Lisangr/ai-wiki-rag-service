@@ -1,0 +1,46 @@
+name: Docs-as-Code Wiki Sync
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - 'wiki/**'
+  workflow_dispatch:
+
+jobs:
+  sync-database:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      - name: Install requirements
+        run: |
+          pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Re-generate Markdown _index.md
+        run: python scripts/build_index.py
+
+      - name: Ingest Knowledge to PostgreSQL / pgvector
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: python scripts/ingest_pgvector.py
+
+      - name: Commit updated _index.md (if changed)
+        run: |
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "github-actions[bot]@users.noreply.github.com"
+          git add wiki/_index.md
+          if ! git diff-index --quiet HEAD; then
+            git commit -m "docs(wiki): auto-update _index.md [skip ci]"
+            git push
+          fi
