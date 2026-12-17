@@ -1,3 +1,7 @@
+
+
+https://github.com/user-attachments/assets/15e6b14e-a533-4584-b1cf-60ef28506c88
+
 # AI Wiki RAG Service (Docs-as-Code & Hybrid Search)
 
 [![CI Quality Gate](https://github.com/Lisangr/ai-wiki-rag-service/actions/workflows/ci.yml/badge.svg)](https://github.com/Lisangr/ai-wiki-rag-service/actions/workflows/ci.yml)
