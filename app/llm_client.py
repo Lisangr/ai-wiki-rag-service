@@ -1,8 +1,10 @@
 import logging
 import os
+from typing import Any
+
 import httpx
 from openai import AsyncOpenAI
-from typing import List, Dict, Any
+
 
 class LLMService:
     def __init__(self):
@@ -46,11 +48,11 @@ class LLMService:
             )
             expanded = response.choices[0].message.content.strip()
             return expanded or user_query
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001 — expansion опционален, при любом сбое используем исходный запрос
             logging.getLogger(__name__).warning(f"Query Expansion failed, используем исходный запрос: {e}")
             return user_query
 
-    async def generate_answer(self, user_query: str, retrieved_chunks: List[Dict[str, Any]]) -> str:
+    async def generate_answer(self, user_query: str, retrieved_chunks: list[dict[str, Any]]) -> str:
         if not retrieved_chunks:
             return (
                 "⚠️ В базе знаний не найдено информации по вашему вопросу.\n"

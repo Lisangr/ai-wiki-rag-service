@@ -3,12 +3,16 @@
 Скрипт валидации, авто-исправления (--fix) и сборки каталога wiki/_index.md.
 """
 
-import sys
 import argparse
 import json
 import re
+import sys
 from datetime import datetime
 from pathlib import Path
+
+# Windows-консоль может быть не UTF-8 — иначе эмодзи в выводе роняют скрипт
+if hasattr(sys.stdout, "reconfigure"):
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
 try:
     import frontmatter
@@ -41,7 +45,7 @@ except ImportError:
                     elif v.startswith("[") and v.endswith("]"):
                         try:
                             v = json.loads(v)
-                        except Exception:
+                        except ValueError:
                             v = [x.strip().strip('"').strip("'") for x in v[1:-1].split(",") if x.strip()]
                     meta[k] = v
             return FrontmatterPost(meta, body)

@@ -1,6 +1,5 @@
-import pytest
-from pathlib import Path
 import re
+from pathlib import Path
 
 WIKI_DIR = Path(__file__).resolve().parent.parent / "wiki"
 

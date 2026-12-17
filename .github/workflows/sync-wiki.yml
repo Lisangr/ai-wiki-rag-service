@@ -35,12 +35,12 @@ jobs:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
         run: python scripts/ingest_pgvector.py
 
-      - name: Commit updated _index.md (if changed)
+      - name: Commit updated wiki files (if changed)
         run: |
           git config --global user.name "github-actions[bot]"
           git config --global user.email "github-actions[bot]@users.noreply.github.com"
-          git add wiki/_index.md
+          git add wiki/
           if ! git diff-index --quiet HEAD; then
-            git commit -m "docs(wiki): auto-update _index.md [skip ci]"
+            git commit -m "docs(wiki): auto-fix frontmatter & update _index.md [skip ci]"
             git push
           fi

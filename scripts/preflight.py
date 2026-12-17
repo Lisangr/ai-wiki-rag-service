@@ -4,6 +4,10 @@ import importlib.util
 import subprocess
 import sys
 
+# Windows-консоль может быть не UTF-8 — иначе эмодзи в выводе роняют скрипт
+if hasattr(sys.stdout, "reconfigure"):
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+
 
 def run_step(name: str, command: str) -> bool:
     print(f"\n➡️  [{name}]...")

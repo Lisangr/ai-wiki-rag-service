@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 import asyncio
 import html as html_lib
 import logging
@@ -9,20 +8,19 @@ import time
 from pathlib import Path
 
 import markdown
-
 from aiogram import Bot, Dispatcher, types
-from aiogram.enums import ParseMode
-from aiogram.filters import CommandStart, Command
 from aiogram.client.session.aiohttp import AiohttpSession
+from aiogram.enums import ParseMode
 from aiogram.exceptions import TelegramBadRequest
-
-from prometheus_client import start_http_server, Counter, Histogram
+from aiogram.filters import Command, CommandStart
 from cachetools import TTLCache
+from prometheus_client import Counter, Histogram, start_http_server
 
-from app.retriever import HybridRetriever
 from app.llm_client import LLMService
+from app.retriever import HybridRetriever
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s - [%(levelname)s] - %(message)s")
+logger = logging.getLogger(__name__)
 
 # --- PROMETHEUS METRICS ---
 RAG_REQUESTS = Counter(
@@ -50,7 +48,7 @@ QUERY_CACHE = TTLCache(maxsize=1000, ttl=3600)
 
 TOKEN = os.getenv("TELEGRAM_BOT_TOKEN")
 if not TOKEN:
-    logging.error("Переменная TELEGRAM_BOT_TOKEN не задана в окружении!")
+    logger.error("Переменная TELEGRAM_BOT_TOKEN не задана в окружении!")
     sys.exit(1)
 
 # Настройка прокси (опционально)
@@ -58,7 +56,7 @@ PROXY_URL = os.getenv("PROXY_URL") or os.getenv("HTTPS_PROXY") or os.getenv("HTT
 if PROXY_URL:
     if not any(PROXY_URL.startswith(p) for p in ("http://", "https://", "socks5://", "socks5h://")):
         PROXY_URL = f"http://{PROXY_URL}"
-    logging.info(f"🌐 Telegram-трафик направлен через прокси: {PROXY_URL}")
+    logger.info(f"🌐 Telegram-трафик направлен через прокси: {PROXY_URL}")
     session = AiohttpSession(proxy=PROXY_URL)
     bot = Bot(token=TOKEN, session=session)
 else:
@@ -85,7 +83,7 @@ def md_to_telegram_html(text: str) -> str:
     html_text = markdown.markdown(text, extensions=["fenced_code", "sane_lists"])
     
     # Заголовки h1-h6 -> жирный текст с новой строки
-    html_text = re.sub(r"<h[1-6][^>]*>(.*?)</h[1-6]>", r"\n<b>\1</b>\n", html_text, flags=re.S)
+    html_text = re.sub(r"<h[1-6][^>]*>(.*?)</h[1-6]>", r"\n<b>\1</b>\n", html_text, flags=re.DOTALL)
     
     # Элементы списка -> маркер "• "
     html_text = re.sub(r"<li[^>]*>", "• ", html_text)
@@ -118,7 +116,7 @@ async def answer_rich(message: types.Message, md_text: str):
             disable_web_page_preview=True
         )
     except TelegramBadRequest as e:
-        logging.warning(f"⚠️ Ошибка парсинга HTML для Telegram ({e}), фоллбек на plain text.")
+        logger.warning(f"⚠️ Ошибка парсинга HTML для Telegram ({e}), фоллбек на plain text.")
         await message.answer(md_text, disable_web_page_preview=True)
 
 @dp.message(CommandStart())
@@ -140,7 +138,7 @@ async def cmd_start(message: types.Message):
 async def cmd_stats(message: types.Message):
     try:
         total_req = sum(m._value.get() for m in RAG_REQUESTS._metrics.values())
-    except Exception:
+    except (AttributeError, TypeError):
         total_req = 0.0
         
     cache_hits = RAG_CACHE_HITS._value.get() if hasattr(RAG_CACHE_HITS, "_value") else 0.0
@@ -233,18 +231,18 @@ async def handle_user_query(message: types.Message):
 
     except Exception as e:
         RAG_REQUESTS.labels(status="error").inc()
-        logging.exception(f"Ошибка при обработке запроса: {e}")
+        logger.exception("Ошибка при обработке запроса")
         await message.answer(
             f"❌ Ошибка сервиса: <code>{html_lib.escape(str(e))}</code>",
             parse_mode=ParseMode.HTML
         )
 
 async def main():
-    metrics_port = int(os.getenv("METRICS_PORT", 9090))
-    logging.info(f"📊 Prometheus Metrics Server запущен на порту :{metrics_port} (/metrics)")
+    metrics_port = int(os.getenv("METRICS_PORT", "9090"))
+    logger.info(f"📊 Prometheus Metrics Server запущен на порту :{metrics_port} (/metrics)")
     start_http_server(metrics_port)
 
-    logging.info("🚀 Запуск бота в режиме Zero-Trust Long Polling...")
+    logger.info("🚀 Запуск бота в режиме Zero-Trust Long Polling...")
     await retriever.init_pool()
     await dp.start_polling(bot)
 

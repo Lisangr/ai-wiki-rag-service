@@ -1,5 +1,6 @@
 from scripts.ingest_pgvector import split_markdown_into_chunks
 
+
 def test_chunker_respects_headings():
     sample_md = """
 ## Введение в API

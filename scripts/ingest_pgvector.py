@@ -8,7 +8,12 @@ import hashlib
 import json
 import os
 import re
+import sys
 from pathlib import Path
+
+# Windows-консоль может быть не UTF-8 — иначе эмодзи в выводе роняют скрипт
+if hasattr(sys.stdout, "reconfigure"):
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
 # --- Безопасный импорт frontmatter (Fallback для локальных тестов) ---
 try:

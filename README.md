@@ -31,7 +31,7 @@
 
 5. **CI/CD Quality Gate & Docs-as-Code Sync (GitHub Actions):**
    * `ci.yml` — автоматический линтер (`ruff`), юнит-тесты (`pytest`) и строгая проверка frontmatter через `build_index.py --check` блокируют любые невалидные Pull Request'ы.
-   * `sync-wiki.yml` — при каждом пуше в `wiki/**` автоматически пересобирает `_index.md` и переиндексирует базу знаний в PostgreSQL/pgvector (требуется секрет `DATABASE_URL`).
+   * `sync-wiki.yml` — при каждом пуше в `wiki/**` автоматически исправляет frontmatter (`--fix`), пересобирает `_index.md` и переиндексирует базу знаний в PostgreSQL/pgvector (требуется секрет `DATABASE_URL`).
    * `deploy.yml` — верификация наличия обязательных секретов (`GEMINI_API_KEY`, `TELEGRAM_BOT_TOKEN`, `DATABASE_URL`) перед деплоем.
 
 ---

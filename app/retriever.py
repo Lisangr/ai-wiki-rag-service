@@ -1,7 +1,8 @@
 import os
+from typing import Any
+
 import asyncpg
 from fastembed import TextEmbedding
-from typing import List, Dict, Any
 
 DATABASE_URL = os.getenv("DATABASE_URL", "postgresql://wiki_user:wiki_password@postgres:5432/wiki_db")
 EMBEDDING_MODEL_NAME = "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
@@ -22,7 +23,7 @@ class HybridRetriever:
         sparse_limit: int = 10, 
         final_k: int = 4, 
         rrf_k: int = 60
-    ) -> List[Dict[str, Any]]:
+    ) -> list[dict[str, Any]]:
         """
         Гибридный поиск на уровне СУБД:
         1. Векторное ранжирование (HNSW Cosine Distance)
