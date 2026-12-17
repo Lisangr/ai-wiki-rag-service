@@ -1,6 +1,6 @@
 # AI Wiki RAG Service (Docs-as-Code & Hybrid Search)
 
-[![CI Quality Gate](https://github.com/USERNAME/ai-wiki-rag-service/actions/workflows/ci.yml/badge.svg)](https://github.com/USERNAME/ai-wiki-rag-service/actions/workflows/ci.yml)
+[![CI Quality Gate](https://github.com/Lisangr/ai-wiki-rag-service/actions/workflows/ci.yml/badge.svg)](https://github.com/Lisangr/ai-wiki-rag-service/actions/workflows/ci.yml)
 [![Python 3.11](https://img.shields.io/badge/python-3.11-blue.svg)](https://www.python.org/downloads/)
 [![PostgreSQL 16](https://img.shields.io/badge/PostgreSQL-16%20%2B%20pgvector-blue.svg)](https://github.com/pgvector/pgvector)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
