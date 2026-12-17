@@ -10,6 +10,25 @@ on:
 jobs:
   sync-database:
     runs-on: ubuntu-latest
+    # Эфемерный PostgreSQL с pgvector: данные живут только внутри рана.
+    # Для синка в реальную БД замените env.DATABASE_URL на secrets.DATABASE_URL
+    # (URL должен быть доступен из GitHub-runner, не docker-compose hostname).
+    env:
+      DATABASE_URL: postgresql://wiki_user:wiki_password@localhost:5432/wiki_db
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_USER: wiki_user
+          POSTGRES_PASSWORD: wiki_password
+          POSTGRES_DB: wiki_db
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U wiki_user -d wiki_db"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -30,9 +49,32 @@ jobs:
       - name: Auto-fix Frontmatter & Re-generate Markdown _index.md
         run: python scripts/build_index.py --fix
 
+      - name: Initialize database schema (init.sql)
+        run: |
+          python -c "
+          import os, psycopg
+          with psycopg.connect(os.environ['DATABASE_URL']) as conn:
+              for stmt in open('init.sql', encoding='utf-8').read().split(';'):
+                  if stmt.strip():
+                      conn.execute(stmt)
+          print('✅ Схема wiki_documents / wiki_chunks применена')
+          "
+
+      - name: Verify DATABASE_URL connectivity
+        run: |
+          python -c "
+          import os, psycopg
+          url = os.environ['DATABASE_URL']
+          try:
+              with psycopg.connect(url, connect_timeout=10) as conn:
+                  conn.execute('SELECT 1')
+              print('✅ DATABASE_URL доступен')
+          except Exception as e:
+              print(f'❌ Не удалось подключиться к DATABASE_URL: {e}')
+              raise SystemExit(1)
+          "
+
       - name: Ingest Knowledge to PostgreSQL / pgvector
-        env:
-          DATABASE_URL: ${{ secrets.DATABASE_URL }}
         run: python scripts/ingest_pgvector.py
 
       - name: Commit updated wiki files (if changed)
