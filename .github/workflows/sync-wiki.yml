@@ -27,8 +27,8 @@ jobs:
           pip install --upgrade pip
           pip install -r requirements.txt
 
-      - name: Re-generate Markdown _index.md
-        run: python scripts/build_index.py
+      - name: Auto-fix Frontmatter & Re-generate Markdown _index.md
+        run: python scripts/build_index.py --fix
 
       - name: Ingest Knowledge to PostgreSQL / pgvector
         env:

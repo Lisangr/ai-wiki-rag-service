@@ -1,5 +1,3 @@
-#!/usr/bin/env python3
-# -*- coding: utf-8 -*-
 """Pre-Flight Check: локальный прогон всех проверок CI/CD в одну команду."""
 
 import importlib.util
